@@ -2,9 +2,9 @@
   <PropertyGroup>
     <AssemblyName>Squadronista</AssemblyName>
     <Authors>liza</Authors>
-    <Version>1.0.0.4</Version>
+    <Version>1.0.0.6</Version>
 	<TargetFramework>net9.0-windows7.0</TargetFramework>
-    <Description>Squadron Mission Solver</Description>
+    <Description>分隊任務編隊計算（繁體中文伺服器 API 13）</Description>
     <PackageProjectUrl>https://github.com/VeraNala/Squadronista</PackageProjectUrl>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

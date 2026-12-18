@@ -1,8 +1,8 @@
 {
   "Author": "Liza",
-  "Name": "Squadronista",
-  "Punchline": "Squadron Mission Solver",
-  "Description": "Helps optimize squadron mission compositions",
+  "Name": "分隊任務助手 Squadronista",
+  "Punchline": "分隊任務編隊計算",
+  "Description": "依任務要求計算建議成員與所需訓練。適用於繁體中文伺服器 Dalamud API 13。",
   "InternalName": "Squadronista",
   "ApplicableVersion": "any",
   "Tags": [
@@ -13,7 +13,7 @@
   "DalamudApiLevel": 13,
   "LoadPriority": 0,
   "CanUnloadAsync": false,
-  "RepoUrl": "https://github.com/VeraNala/Squadronista",
-  "AssemblyVersion": "1.0.0.0",
-  "Changelog": ""
+  "RepoUrl": "https://github.com/pollyhaei-ai/reSquadronista",
+  "AssemblyVersion": "1.0.0.6",
+  "Changelog": "介面改為繁體中文，整理安裝與使用說明。"
 }

@@ -34,7 +34,7 @@ internal sealed class MainWindow : LWindow, IDisposable
         IPluginLog pluginLog,
         IAddonLifecycle addonLifecycle,
         IGameGui gameGui)
-        : base("Squadronista##SquadronistaMainWindow")
+        : base("分隊任務助手 Squadronista##SquadronistaMainWindow")
     {
         _plugin = plugin;
         _pluginLog = pluginLog;
@@ -95,7 +95,7 @@ internal sealed class MainWindow : LWindow, IDisposable
         var agentExpedition = AgentGcArmyExpedition.Instance();
         if (agentExpedition == null || agentExpedition->SelectedRow >= _plugin.AvailableMissions.Count)
         {
-            ImGui.Text($"Could not find mission... ({(agentExpedition != null ? agentExpedition->SelectedRow.ToString(CultureInfo.InvariantCulture) : "null")}; {_plugin.AvailableMissions.Count})");
+            ImGui.Text($"找不到任務…（{(agentExpedition != null ? agentExpedition->SelectedRow.ToString(CultureInfo.InvariantCulture) : "無")}；{_plugin.AvailableMissions.Count}）");
             return;
         }
 
@@ -103,21 +103,21 @@ internal sealed class MainWindow : LWindow, IDisposable
         if(selectedMission == null) return;
         if (_plugin.CurrentSquadronMissionResults == null)
         {
-            ImGui.Text("Rebuilding...");
+            ImGui.Text("重新讀取中…");
             return;
         }
 
         var missionResults = _plugin.CurrentSquadronMissionResults;
         if (missionResults.Mission.Id != selectedMission.Id)
         {
-            ImGui.Text("Recalculating...");
+            ImGui.Text("重新計算中…");
             return;
         }
 
         var state = _plugin.GetSquadronState();
         if (state == null)
         {
-            ImGui.Text("Squadron state is null");
+            ImGui.Text("尚未讀取分隊資料，請先開啟成員名單。");
             return;
         }
 
@@ -131,11 +131,11 @@ internal sealed class MainWindow : LWindow, IDisposable
         }
         else if (task != null && !task.IsCompleted)
         {
-            ImGui.Text("Calculating...");
+            ImGui.Text("計算中…");
         }
         else
         {
-            ImGui.TextColored(ImGuiColors.DalamudRed, "No combination of members can achieve this.");
+            ImGui.TextColored(ImGuiColors.DalamudRed, "沒有任何成員組合能達成要求。");
         }
     }
 
@@ -143,7 +143,7 @@ internal sealed class MainWindow : LWindow, IDisposable
     {
         if (calculationResults.Results.Count == 0)
         {
-            ImGui.TextColored(ImGuiColors.DalamudRed, "No viable members.");
+            ImGui.TextColored(ImGuiColors.DalamudRed, "沒有可用的成員組合。");
             return;
         }
 
@@ -172,7 +172,7 @@ internal sealed class MainWindow : LWindow, IDisposable
 
         if (bestResult == null)
         {
-            ImGui.TextColored(ImGuiColors.DalamudRed, "No good solution found.");
+            ImGui.TextColored(ImGuiColors.DalamudRed, "找不到合適的編隊方案。");
             return;
         }
 
@@ -207,15 +207,15 @@ internal sealed class MainWindow : LWindow, IDisposable
         var trainingCount = bestResult.Trainings.Count(t => t != null);
         if (trainingCount == 0)
         {
-            ImGui.Text("no training");
+            ImGui.Text("無需訓練");
         }
         else
         {
-            ImGui.Text($"{trainingCount} training{(trainingCount > 1 ? "s" : "")}");
+            ImGui.Text($"需要 {trainingCount} 次訓練");
         }
 
         // Display squad members header
-        ImGui.Text("Squadron Members (Lv35)");
+        ImGui.Text("建議成員");
 
         // Display each member with their individual stats
         foreach (var member in bestResult.Members)
@@ -243,7 +243,7 @@ internal sealed class MainWindow : LWindow, IDisposable
 
         // Display final stats
         ImGui.Spacing();
-        ImGui.Text("Final Stats: ");
+        ImGui.Text("最終能力值：");
         ImGui.SameLine();
         
         // Color code each stat based on whether it meets the requirement

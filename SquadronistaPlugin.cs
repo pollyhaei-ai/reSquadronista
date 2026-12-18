@@ -105,15 +105,16 @@ public sealed class SquadronistaPlugin : IDalamudPlugin
         // Register command
         _commandManager.AddHandler("/squadronista", new CommandInfo(OnCommand)
         {
-            HelpMessage = "Open the Squadronista window"
+            HelpMessage = "開啟分隊任務助手視窗"
         });
         _commandManager.AddHandler("/squad", new CommandInfo(OnCommand)
         {
-            HelpMessage = "Open the Squadronista window (short alias)"
+            HelpMessage = "開啟分隊任務助手視窗（簡短指令）"
         });
 
         _pluginInterface.UiBuilder.Draw += _windowSystem.Draw;
         _pluginInterface.UiBuilder.OpenConfigUi += ToggleMainWindow;
+        _pluginInterface.UiBuilder.OpenMainUi += ToggleMainWindow;
         _clientState.Logout += ResetCharacterSpecificData;
 
         _addonLifecycle.RegisterListener(AddonEvent.PostSetup, "GcArmyMemberList", UpdateSquadronState);
@@ -161,7 +162,7 @@ public sealed class SquadronistaPlugin : IDalamudPlugin
                 continue;
 
             // Get member name from game data
-            var name = $"Member {i + 1}"; // Default fallback
+            var name = $"成員 {i + 1}"; // Default fallback
 
             // Try to get the actual name from ENpcResident
             if (member->ENpcResidentId > 0)
@@ -279,6 +280,21 @@ public sealed class SquadronistaPlugin : IDalamudPlugin
         }
 
         if (_waitingForCorrectRequiredAttrs && _waitingMissionId == currentMissionId)
+        {
+            RecalculateMissionResults();
+            return;
+        }
+
+        // The game UI can update its required-attribute text a frame after the
+        // selected mission changes. If we read the previous mission's values
+        // and they happened to match another variant of this mission, the
+        // result would stay wrong, so keep verifying against the display.
+        if (CurrentSquadronMissionResults != null &&
+            CurrentSquadronMissionResults.Mission.Id == currentMissionId &&
+            TryReadRequiredAttributesFromUld(out var displayed) &&
+            (displayed.PhysicalAbility != CurrentSquadronMissionResults.MissionAttributes.PhysicalAbility ||
+             displayed.MentalAbility != CurrentSquadronMissionResults.MissionAttributes.MentalAbility ||
+             displayed.TacticalAbility != CurrentSquadronMissionResults.MissionAttributes.TacticalAbility))
         {
             RecalculateMissionResults();
         }
@@ -443,7 +459,7 @@ public sealed class SquadronistaPlugin : IDalamudPlugin
         int m = ReadValueFromAttrComponent(mentComp, "Mental");
         int t = ReadValueFromAttrComponent(tacComp, "Tactical");
 
-        _pluginLog.Information($"[Squadronista] Required attrs read: {p}/{m}/{t}");
+        _pluginLog.Debug($"[Squadronista] Required attrs read: {p}/{m}/{t}");
 
         if (p <= 0 && m <= 0 && t <= 0)
             return false;
@@ -503,6 +519,7 @@ public sealed class SquadronistaPlugin : IDalamudPlugin
         _windowSystem.RemoveAllWindows();
         _pluginInterface.UiBuilder.Draw -= _windowSystem.Draw;
         _pluginInterface.UiBuilder.OpenConfigUi -= ToggleMainWindow;
+        _pluginInterface.UiBuilder.OpenMainUi -= ToggleMainWindow;
         _clientState.Logout -= ResetCharacterSpecificData;
         _addonLifecycle.UnregisterListener(UpdateSquadronState);
         _addonLifecycle.UnregisterListener(UpdateExpeditionState);
